@@ -130,4 +130,33 @@ describe("POST /api/v1/users", () => {
       });
     });
   });
+
+  describe("Default user", () => {
+    test("With unique and valid data", async () => {
+      const createdUser = await orchestrator.createUser();
+      await orchestrator.activateUser(createdUser);
+      const session = await orchestrator.createSession(createdUser.id);
+
+      const user2Response = await fetch("http://localhost:3000/api/v1/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${session.token}`,
+        },
+        body: JSON.stringify({
+          username: "user-name-2",
+          email: "username2@curso.dev",
+          password: "password123",
+        }),
+      });
+
+      expect(user2Response.status).toBe(403);
+      const user2ResponseBody = await user2Response.json();
+      expect(user2ResponseBody).toEqual({
+        name: "ForbiddenError",
+        message: "Você não possui permissão para executar essa ação.",
+        action: 'Verifique se o seu usuário possui a feature "create:user"',
+      });
+    });
+  });
 });

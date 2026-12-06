@@ -1,8 +1,9 @@
 import database from "infra/database";
 import email from "infra/email.js";
-import { NotFoundError } from "infra/errors";
+import { ForbiddenError, NotFoundError } from "infra/errors";
 import { webserver } from "infra/webserver";
 import { user } from "./user";
+import { authorization } from "./authorization";
 
 const EXPIRATION_IN_MILLISECONDS = 1000 * 60 * 15; // 15 minutes
 
@@ -83,10 +84,20 @@ async function markTokenAsUsed(token) {
 }
 
 async function activateUserByUserId(userId) {
+  const userToActivate = await user.findOneById(userId);
+
+  if (!authorization.can(userToActivate, "read:activation_token")) {
+    throw new ForbiddenError({
+      message: "Você não pode mais utilizar tokens de ativação.",
+      action: "Entre em contato com o suporte.",
+    });
+  }
+
   const activatedUser = await user.setFeatures(userId, [
     "create:session",
     "read:session",
   ]);
+
   return activatedUser;
 }
 
@@ -105,6 +116,7 @@ Equipe Ignews`,
 }
 
 export const activation = {
+  EXPIRATION_IN_MILLISECONDS,
   findOneValidById,
   create,
   markTokenAsUsed,
