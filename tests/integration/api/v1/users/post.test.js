@@ -156,6 +156,7 @@ describe("POST /api/v1/users", () => {
         name: "ForbiddenError",
         message: "Você não possui permissão para executar essa ação.",
         action: 'Verifique se o seu usuário possui a feature "create:user"',
+        status_code: 403,
       });
     });
   });
