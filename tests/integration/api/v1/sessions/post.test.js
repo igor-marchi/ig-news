@@ -102,6 +102,8 @@ describe("POST /api/v1/sessions", () => {
         password: "all-correct-password",
       });
 
+      await orchestrator.activateUser(createdUser);
+
       const url = "http://localhost:3000/api/v1/sessions";
       const response = await fetch(url, {
         method: "POST",
